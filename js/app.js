@@ -60,13 +60,12 @@ function shuffle(arr) {
 function show(id) { document.getElementById(id).classList.add('active'); }
 function hide(id) { document.getElementById(id).classList.remove('active'); }
 function showScreen(id) {
+  state.sessionId++;
   // Hide theme toggle when question is displayed
   document.getElementById('theme-toggle').style.display = 
   id === 'screen-question' ? 'none' : 'flex';
 
-  audioCancelled = true;
-  // Only invalidate session when navigating away from the question screen
-  state.sessionId++;
+  audioCancelled = true;  
   window.speechSynthesis.cancel();
   stopReplayAudio();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -638,6 +637,8 @@ async function playSentenceAudio(sentence) {
 }
 
 async function startSentenceRecording(sid) {
+  if (state.sessionId !== sid) { await stopRecording(); return; }
+
   el('visualizer-label-text').textContent = 'Opening mic...';
   el('visualizer-wrap').classList.add('show');
   el('done-btn').classList.add('show');
@@ -789,7 +790,9 @@ async function playStoryAudio(story) {
   await speak('The story will now be repeated.');
   await pause(600);
 
+  if (state.sessionId !== sid) return;
   warmMicStream();
+
   el('playing-label').textContent = 'Second telling...';
   await speak(story.text);
 
@@ -803,6 +806,8 @@ async function playStoryAudio(story) {
 }
 
 async function startStoryRecording(story, sid) {
+  if (state.sessionId !== sid) { await stopRecording(); return; }
+
   el('visualizer-label-text').textContent = 'Opening mic...';
   el('visualizer-wrap').classList.add('show');
   el('timer-label-text').textContent = 'Time to retell';
